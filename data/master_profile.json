@@ -1,0 +1,201 @@
+{
+  "name": "Abhishek Hingu",
+  "contact": {
+    "location": "Germering, Munich, Germany",
+    "phone": "+49 155 6563 2350",
+    "email": "contactabhishekhingu@gmail.com",
+    "links": [
+      {
+        "label": "https://github.com/AIwithAbhi",
+        "url": "https://github.com/AIwithAbhi"
+      }
+    ]
+  },
+  "headline": "MSc AI for Business student | AI & Automation",
+  "summary": "MSc AI for Business student in Munich who owns AI-enabled workflows end to end, from LLM decision logic and n8n automation to Python/FastAPI backends. Builds lead-scoring and outreach automation that turns unstructured web data into structured, prioritized opportunities for commercial teams. Prototypes fast in low-code platforms and explains technical work in business terms to clients and stakeholders, with a high-agency, startup-ready approach.",
+  "experience": [
+    {
+      "id": "exp1",
+      "company": "Independent Build",
+      "title": "AI Agent & Workflow Automation",
+      "location": "Munich, Germany",
+      "start": "06/2026",
+      "end": "Present",
+      "bullets": [
+        {
+          "id": "exp1_b1",
+          "text": "Built an end-to-end AI agent (Claude, Vapi, n8n, webhooks) that automates lead review and multi-step follow-up outreach."
+        },
+        {
+          "id": "exp1_b2",
+          "text": "Connected LLM decisions to tool integrations, so each qualification and follow-up step triggers the right action."
+        },
+        {
+          "id": "exp1_b3",
+          "text": "Engineered structured prompts and decision rules as modular guardrails, reusable across new workflows."
+        },
+        {
+          "id": "exp1_b4",
+          "text": "Built AI-driven Vapi voice call flows that generate context-aware scripts from structured prompts."
+        },
+        {
+          "id": "exp1_b5",
+          "text": "Prototyped each workflow in n8n and documented the logic so non-technical users can run it independently."
+        },
+        {
+          "id": "exp1_b6",
+          "text": "Assessed each automation use case for feasibility and impact before scaling it, validating workflows in n8n first."
+        }
+      ],
+      "tech": []
+    },
+    {
+      "id": "exp2",
+      "company": "Independent Build",
+      "title": "AI Sales Intelligence Platform MVP",
+      "location": "Munich, Germany",
+      "start": "03/2026",
+      "end": "Present",
+      "bullets": [
+        {
+          "id": "exp2_b1",
+          "text": "Built a Python/FastAPI application that converts unstructured web data into scored leads (1–10 score, Hot/Warm/Cold tier, written rationale)."
+        },
+        {
+          "id": "exp2_b2",
+          "text": "Engineered a pipeline from CSV upload through web scraping and LLM scoring to Airtable CRM via REST API, with duplicate detection."
+        },
+        {
+          "id": "exp2_b3",
+          "text": "Automated gathering of public web data, enriching each target with structured, LLM-generated profiles."
+        },
+        {
+          "id": "exp2_b4",
+          "text": "Scored each lead against defined criteria: industry fit, company size and likelihood to buy."
+        },
+        {
+          "id": "exp2_b5",
+          "text": "Designed a no-code interface (upload, live progress, export) so non-technical users can run it."
+        },
+        {
+          "id": "exp2_b6",
+          "text": "Set up automatic record creation and auto-created fields in Airtable, so new leads enter the CRM without manual entry."
+        }
+      ],
+      "tech": []
+    },
+    {
+      "id": "exp3",
+      "company": "Enlarge IT Hub",
+      "title": "Business Development Intern",
+      "location": "Surat, India",
+      "start": "01/2024",
+      "end": "06/2024",
+      "bullets": [
+        {
+          "id": "exp3_b1",
+          "text": "Served as primary liaison between clients and the development team, gathering business requirements and translating them into technical specifications."
+        },
+        {
+          "id": "exp3_b2",
+          "text": "Explained an architecture change on a Flutter recipe-sharing app to the client in business terms: scalability risk and timeline."
+        },
+        {
+          "id": "exp3_b3",
+          "text": "Analysed client processes to identify operational inefficiencies and automation opportunities."
+        },
+        {
+          "id": "exp3_b4",
+          "text": "Communicated priorities, delivery risks and business impact to technical and non-technical stakeholders; tracked delivery against milestones."
+        }
+      ],
+      "tech": []
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "id": "edu1",
+      "degree": "MSc Artificial Intelligence for Business",
+      "school": "EU Business School",
+      "location": "Munich, Germany",
+      "start": "08/2025",
+      "end": "Present",
+      "bullets": [
+        {
+          "id": "edu1_b1",
+          "text": "Relevant coursework: Business process optimization, AI applications in investment and competitiveness, generative AI, AI-powered decision support."
+        }
+      ]
+    },
+    {
+      "id": "edu2",
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "school": "Uka Tarsadia University",
+      "location": "Surat, India",
+      "start": "07/2021",
+      "end": "04/2024",
+      "bullets": [
+        {
+          "id": "edu2_b1",
+          "text": "Built end-to-end software projects with a strong foundation in requirements analysis, system design, deployment, SQL, and data-driven automation."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "AI & Automation",
+      "items": [
+        "AI agents",
+        "prompt engineering",
+        "structured outputs",
+        "LLM APIs",
+        "n8n",
+        "API integrations",
+        "Claude Code"
+      ]
+    },
+    {
+      "group": "Programming & Data",
+      "items": [
+        "Python",
+        "FastAPI",
+        "REST APIs",
+        "SQL",
+        "web scraping",
+        "data pipelines",
+        "Airtable"
+      ]
+    },
+    {
+      "group": "Business & Operations",
+      "items": [
+        "Stakeholder communication",
+        "cross-functional collaboration",
+        "end-to-end ownership",
+        "process analysis"
+      ]
+    },
+    {
+      "group": "Languages",
+      "items": [
+        "English (Fluent)",
+        "German (Learning)",
+        "Hindi (Fluent)",
+        "Gujarati (Native)"
+      ]
+    }
+  ],
+  "certifications": [
+    "SQL & MySQL for Business Data Analytics and Business Intelligence",
+    "AI for Business Leaders"
+  ],
+  "section_order": [
+    "summary",
+    "skills",
+    "experience",
+    "education",
+    "certifications"
+  ]
+}

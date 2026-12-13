@@ -1,0 +1,1 @@
+"""CV tailoring application package."""

@@ -1,0 +1,20 @@
+Senior AI Engineer — Machine Learning Platform
+
+We are looking for a Senior AI Engineer to join our team.
+
+Must have:
+- 5+ years of Python experience
+- Experience with Machine Learning and LLM APIs
+- Strong SQL skills
+- FastAPI or similar web framework
+
+Nice to have:
+- n8n workflow automation
+- Docker and Kubernetes
+
+Responsibilities:
+- Build and maintain ML pipelines
+- Design REST APIs for model serving
+- Collaborate with product and data teams
+
+Keywords: Python, Machine Learning, LLM, SQL, FastAPI, REST API, n8n, Docker, Kubernetes, ATS.

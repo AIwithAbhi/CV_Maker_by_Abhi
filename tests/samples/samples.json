@@ -1,0 +1,8 @@
+[
+  {
+    "name": "jd_1",
+    "jd_path": "tests/samples/jd_1.txt",
+    "company_url": "https://example.com",
+    "company": "Example"
+  }
+]

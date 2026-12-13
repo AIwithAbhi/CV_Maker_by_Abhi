@@ -1,0 +1,10 @@
+anthropic
+pydantic
+requests
+beautifulsoup4
+reportlab
+pdfplumber
+python-dotenv
+rapidfuzz
+fastapi
+uvicorn

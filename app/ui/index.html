@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CV Tailor</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; }
+  .left { width: 40%; padding: 16px; border-right: 1px solid #ddd; overflow: auto; }
+  .right { width: 60%; padding: 16px; overflow: auto; }
+  textarea { width: 100%; height: 200px; }
+  input { width: 100%; }
+  button { margin-top: 8px; padding: 8px 12px; }
+  #progress { margin: 12px 0; }
+  .step { color: #888; }
+  .step.active { color: #000; font-weight: bold; }
+  .step.done { color: green; }
+  #pdf-container canvas { border: 1px solid #ccc; margin-bottom: 8px; display: block; }
+  .card { border: 1px solid #ddd; padding: 12px; margin-top: 12px; border-radius: 6px; }
+  .change { padding: 8px; border-bottom: 1px solid #eee; }
+  .change.changed { animation: yellowFade 1.5s ease; }
+  @keyframes yellowFade { 0% { background: #fff9c4; } 100% { background: transparent; } }
+  .before { color: #999; text-decoration: line-through; }
+  .after { color: #000; }
+  .tabs { margin-bottom: 8px; }
+  .tab { padding: 6px 12px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="left">
+  <h2>CV Tailor</h2>
+  <label>Job Description</label>
+  <textarea id="jd"></textarea>
+  <label>Company URL</label>
+  <input id="company" placeholder="https://example.com" />
+  <button id="tailorBtn">Tailor my CV</button>
+  <div id="progress"></div>
+  <div id="scoreCard" class="card" style="display:none;"></div>
+  <div id="gapsCard" class="card" style="display:none;"></div>
+  <div id="changesCard" class="card" style="display:none;"></div>
+</div>
+<div class="right">
+  <div class="tabs">
+    <button class="tab active" data-tab="cv">CV</button>
+    <button class="tab" data-tab="cl">Cover Letter</button>
+  </div>
+  <button id="downloadBtn" style="display:none;">Download PDF</button>
+  <button id="genClBtn" style="display:none;">Generate Cover Letter</button>
+  <div id="pdf-container"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let sessionId = null;
+let debounceTimer = null;
+
+function debounce(fn, ms){ return function(...a){ clearTimeout(debounceTimer); debounceTimer=setTimeout(()=>fn(...a), ms); }; }
+
+const steps = ["Fetching company","Reading JD","Tailoring","Checking","Rendering"];
+function showProgress(active){
+  const el = document.getElementById("progress");
+  el.innerHTML = steps.map(s => {
+    let cls="step";
+    if(active===s) cls+=" active";
+    if(steps.indexOf(s) < steps.indexOf(active)) cls+=" done";
+    return `<div class="${cls}">${s}</div>`;
+  }).join("");
+}
+
+async function tailor(){
+  const jd = document.getElementById("jd").value;
+  const company = document.getElementById("company").value;
+  document.getElementById("tailorBtn").disabled = true;
+  showProgress("Fetching company");
+  const res = await fetch("/api/tailor", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({jd, company_url: company})});
+  const data = await res.json();
+  sessionId = data.session_id;
+  const es = new EventSource(`/api/stream/${sessionId}`);
+  es.addEventListener("progress", e => showProgress(JSON.parse(e.data)));
+  es.addEventListener("done", async e => {
+    es.close();
+    await loadResults();
+    await renderPdf();
+    document.getElementById("tailorBtn").disabled = false;
+    document.getElementById("downloadBtn").style.display = "inline-block";
+    document.getElementById("genClBtn").style.display = "inline-block";
+  });
+  es.addEventListener("error", e => { console.error(e); document.getElementById("tailorBtn").disabled = false; });
+}
+
+async function loadResults(){
+  const res = await fetch(`/api/results/${sessionId}`);
+  const data = await res.json();
+  const sc = document.getElementById("scoreCard");
+  sc.style.display = "block";
+  sc.innerHTML = `<b>Keyword match:</b> ${data.before_score}% → ${data.after_score}%`;
+  const gc = document.getElementById("gapsCard");
+  gc.style.display = "block";
+  gc.innerHTML = `<b>Gaps:</b><ul>${(data.gaps||[]).map(g=>`<li>${g}</li>`).join("")}</ul>`;
+  const cc = document.getElementById("changesCard");
+  cc.style.display = "block";
+  cc.innerHTML = `<b>Changes:</b>` + (data.changes||[]).map((c, idx) => `
+    <div class="change changed" data-idx="${idx}">
+      <div><b>${c.field}</b></div>
+      <div class="before">${c.before||""}</div>
+      <div class="after">${c.after||""}</div>
+      <div><small>${c.reason||""}</small></div>
+      <button onclick="acceptChange(${idx})">Accept</button>
+      <button onclick="rejectChange(${idx})">Reject</button>
+    </div>
+  `).join("");
+}
+
+const renderPdfDebounced = debounce(async function(){
+  if(!sessionId) return;
+  const res = await fetch(`/api/pdf/${sessionId}`);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const container = document.getElementById("pdf-container");
+  container.innerHTML = "";
+  const pdf = await pdfjsLib.getDocument(url).promise;
+  for(let i=1;i<=pdf.numPages;i++){
+    const page = await pdf.getPage(i);
+    const viewport = page.getViewport({scale:1.2});
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    container.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    await page.render({canvasContext: ctx, viewport}).promise;
+  }
+}, 500);
+
+async function renderPdf(){ renderPdfDebounced(); }
+
+async function acceptChange(idx){ /* no-op: keep */ }
+
+async function rejectChange(idx){
+  await fetch("/api/reject", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({session_id: sessionId, change_index: idx})});
+  await loadResults();
+  renderPdf();
+}
+
+let currentTab = "cv";
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    if(currentTab==="cv") await renderPdf();
+    else await renderCoverLetter();
+  });
+});
+document.getElementById("genClBtn").addEventListener("click", async () => {
+  if(!sessionId) return;
+  await fetch(`/api/cover-letter/${sessionId}`, {method:"POST"});
+  currentTab = "cl";
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelector('.tab[data-tab="cl"]').classList.add("active");
+  await renderCoverLetter();
+});
+document.getElementById("tailorBtn").addEventListener("click", tailor);
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  if(!sessionId) return;
+  const url = currentTab==="cv" ? `/api/pdf/${sessionId}?download=1` : `/api/cover-letter/pdf/${sessionId}?download=1`;
+  window.location.href = url;
+});
+async function renderCoverLetter(){
+  if(!sessionId) return;
+  const res = await fetch(`/api/cover-letter/pdf/${sessionId}`);
+  if(!res.ok){ alert("Generate cover letter first"); return; }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const container = document.getElementById("pdf-container");
+  container.innerHTML = "";
+  const pdf = await pdfjsLib.getDocument(url).promise;
+  for(let i=1;i<=pdf.numPages;i++){
+    const page = await pdf.getPage(i);
+    const viewport = page.getViewport({scale:1.2});
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    container.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    await page.render({canvasContext: ctx, viewport}).promise;
+  }
+}
+</script>
+</body>
+</html>
